@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ご来院アンケート・クチコミ作成サポート</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Kaku Gothic ProN", sans-serif; background: #f4f7f6; color: #333; margin: 0; padding: 14px; line-height: 1.5; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif; background: #f4f7f6; color: #333; margin: 0; padding: 14px; line-height: 1.5; }
   .box { max-width: 520px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
   h1 { font-size: 1.25rem; text-align: center; color: #2c6e49; margin: 0 0 6px; }
   .desc { font-size: 0.85rem; color: #666; text-align: center; margin-bottom: 20px; }
@@ -16,7 +16,8 @@
   .btn { background: #f3f6f4; border: 1px solid #d5e0da; border-radius: 20px; padding: 8px 13px; font-size: 0.88rem; cursor: pointer; color: #333; font-family: inherit; -webkit-tap-highlight-color: transparent; }
   .btn.on { background: #2c6e49; color: #fff; border-color: #2c6e49; font-weight: bold; }
   input[type="text"], textarea { width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; box-sizing: border-box; font-family: inherit; }
-  #otherIn { margin-top: 8px; display: none; }
+  #otherWrap { margin-top: 10px; display: none; background: #f8fbf9; padding: 10px; border-radius: 8px; border: 1px dashed #2c6e49; }
+  #otherWrap label { display: block; font-size: 0.82rem; font-weight: bold; color: #2c6e49; margin-bottom: 5px; }
   #freeIn { height: 70px; }
   #out { height: 145px; background: #fcfdfd; border: 1px solid #2c6e49; }
   .act { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; }
@@ -53,7 +54,10 @@
     <div class="opts" data-g="symp" data-t="m">
       <button type="button" class="btn">頭痛</button><button type="button" class="btn">首肩こり</button><button type="button" class="btn">四十肩・五十肩</button><button type="button" class="btn">肘の痛み</button><button type="button" class="btn">腰痛</button><button type="button" class="btn">坐骨神経痛</button><button type="button" class="btn">膝の痛み</button><button type="button" class="btn">シンスプリント</button><button type="button" class="btn">アキレス腱炎</button><button type="button" class="btn">足底筋膜炎</button><button type="button" class="btn">足の痛み・しびれ</button><button type="button" class="btn">慢性疲労・全身のだるさ</button><button type="button" class="btn">不眠</button><button type="button" class="btn">眼精疲労</button><button type="button" class="btn">花粉症・アレルギー性鼻炎</button><button type="button" class="btn" id="otherBtn">その他</button>
     </div>
-    <input type="text" id="otherIn" placeholder="具体的な症状があればご入力ください" oninput="make()">
+    <div id="otherWrap">
+      <label for="otherIn">具体的な症状をご記入ください（任意）</label>
+      <input type="text" id="otherIn" placeholder="例：めまい、冷え性、胃腸の不調など" oninput="make()">
+    </div>
   </div>
 
   <div class="sec"><div class="ttl">1. 鍼（はり）の感触について <span class="bdg">複数選択可</span></div>
@@ -131,7 +135,14 @@ document.querySelectorAll('.opts').forEach(box => {
       b.classList.toggle('on');
     }
     if (b.id === 'otherBtn') {
-      document.getElementById('otherIn').style.display = b.classList.contains('on') ? 'block' : 'none';
+      const wrap = document.getElementById('otherWrap');
+      const input = document.getElementById('otherIn');
+      if (b.classList.contains('on')) {
+        wrap.style.display = 'block';
+        input.focus();
+      } else {
+        wrap.style.display = 'none';
+      }
     }
     make();
   });
@@ -148,7 +159,7 @@ const D = {
   "動きやすくなった": ["重かった体がスムーズに動きやすくなりました！", "可動域が広がったのか、とても動きやすくなりました。"],
   "体がポカポカ温まった": ["血流が良くなったのか、手足まで体がポカポカ温まりました！", "施術の途中から体がじんわりポカポカ温まってきました。"],
   "これからじわじわ効きそう": ["ここからじわじわ効いてきそうな感覚があります。", "施術後から体が緩んでいく感じがあり、これから効果が出るのが楽しみです。"],
-  "すぐに効果は実感できなかった": ["1回で劇的に変わるというより、ここから少しずつ変化していくのが楽しみです。", "長年の症状なので一度で劇的な変化とまではいきませんが、体が緩んだ感覚はありました。"],
+  "すぐに効果は実感できなかった": ["1回で劇的に変わるというより、ここから少しずつ変化していくのが楽しみです。", "長年の不調なのでじわじわ整えていければと思います。"],
   "リラックスできた": ["院内はとてもリラックスできる空間でした。", "落ち着いた雰囲気の中で心身ともにリラックスできました。"],
   "清潔感があった": ["院内は清潔感があり、気持ちよく過ごせました。", "とても綺麗で清潔感があるので安心して通えます。"],
   "静かで落ち着けた": ["静かで落ち着いた雰囲気でゆっくり受けられました。", "周囲が気にならない静かな環境で落ち着けました。"],
@@ -198,7 +209,8 @@ function make() {
 
   let p3 = getV('i6').map(x => D[x] ? pick(D[x]) : '').filter(Boolean);
 
-  document.getElementById('out').value = [p1.join(''), p2.join(''), p3.join('')].filter(Boolean).join('\n');
+  document.getElementById('out').value = [p1.join(''), p2.join(''), p3.join('')].filter(Boolean).join('
+');
 }
 
 function copyGo() {
