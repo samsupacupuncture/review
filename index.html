@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ご感想・クチコミ作成サポート</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; background: #f4f7f6; color: #333; margin: 0; padding: 16px; line-height: 1.6; }
+  .container { max-width: 500px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  h1 { font-size: 1.3rem; text-align: center; color: #2c6e49; margin-bottom: 8px; }
+  p.desc { font-size: 0.9rem; color: #666; text-align: center; margin-bottom: 20px; }
+  .section { margin-bottom: 22px; }
+  .section-title { font-weight: bold; font-size: 1rem; margin-bottom: 10px; border-left: 4px solid #2c6e49; padding-left: 8px; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .option-btn { background: #f0f4f2; border: 1px solid #d0dcd5; border-radius: 20px; padding: 8px 14px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; user-select: none; }
+  .option-btn.selected { background: #2c6e49; color: #fff; border-color: #2c6e49; font-weight: bold; }
+  textarea { width: 100%; height: 130px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 0.95rem; box-sizing: border-box; font-family: inherit; resize: vertical; }
+  .btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .action-btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; display: block; box-sizing: border-box; }
+  .btn-generate { background: #e8f0ec; color: #2c6e49; border: 1px solid #2c6e49; }
+  .btn-copy-go { background: #2c6e49; color: #fff; font-size: 1.05rem; box-shadow: 0 4px 6px rgba(44,110,73,0.2); }
+  .note { font-size: 0.8rem; color: #666; background: #f9f9f9; padding: 12px; border-radius: 8px; margin-top: 20px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 0.9rem; display: none; z-index: 1000; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>ご来院ありがとうございます</h1>
+  <p class="desc">当てはまる項目をタップするだけで、Googleクチコミ用の文章を自動で作成します（約15秒）。</p>
+
+  <div class="section">
+    <div class="section-title">1. 年代（1つ選択）</div>
+    <div class="options" data-group="age" data-type="single">
+      <div class="option-btn">10代</div>
+      <div class="option-btn">20代</div>
+      <div class="option-btn">30代</div>
+      <div class="option-btn">40代</div>
+      <div class="option-btn">50代</div>
+      <div class="option-btn">60代以上</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">2. 性別（1つ選択）</div>
+    <div class="options" data-group="gender" data-type="single">
+      <div class="option-btn">女性</div>
+      <div class="option-btn">男性</div>
+      <div class="option-btn">無回答</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">3. お悩みの症状（複数選択可）</div>
+    <div class="options" data-group="symptom" data-type="multi">
+      <div class="option-btn">首肩こり</div>
+      <div class="option-btn">腰痛</div>
+      <div class="option-btn">四十肩・五十肩</div>
+      <div class="option-btn">アキレス腱炎</div>
+      <div class="option-btn">足底筋膜炎</div>
+      <div class="option-btn">膝痛</div>
+      <div class="option-btn">シンスプリント</div>
+      <div class="option-btn">股関節痛</div>
+      <div class="option-btn">不眠</div>
+      <div class="option-btn">気分の落ち込み</div>
+      <div class="option-btn">その他</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">4. 施術を受けた感想（複数選択可）</div>
+    <div class="options" data-group="impression" data-type="multi">
+      <div class="option-btn">施術後、体がすごく軽くなった</div>
+      <div class="option-btn">痛みが和らぎ、動きやすくなった</div>
+      <div class="option-btn">丁寧なカウンセリング・説明で安心できた</div>
+      <div class="option-btn">施術が心地よくリラックスできた</div>
+      <div class="option-btn">原因やセルフケアまで教えてもらえた</div>
+      <div class="option-btn">またぜひ通いたいと思った</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">5. 自動作成されたクチコミ文章</div>
+    <p style="font-size:0.8rem; color:#666; margin-top:0;">※自由に書き換えたり、一言付け足したりできます。</p>
+    <textarea id="reviewText" placeholder="上の項目を選ぶと、ここに文章が自動で作られます。"></textarea>
+    
+    <div class="btn-group">
+      <button type="button" class="action-btn btn-generate" onclick="generateText()">🔄 別の言い回しに変える</button>
+      <button type="button" class="action-btn btn-copy-go" onclick="copyAndGo()">📋 文章をコピーしてGoogleクチコミへ</button>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>【投稿の手順】</strong><br>
+    ① 緑のボタンを押すと文章がコピーされ、Googleの画面が開きます。<br>
+    ② 星の数を選び、入力欄を長押しして「ペースト（貼り付け）」を押してください。<br><br>
+    <strong>※本名を出したくない方へ：</strong><br>
+    Googleマップアプリの「プロフィール編集」＞「カスタムの表示名を使用」から、ニックネームに変更して投稿できます。
+  </div>
+</div>
+
+<div id="toast" class="toast">文章をコピーしました！</div>
+
+<script>
+  // 貴院専用のGoogleクチコミ投稿用URL
+  const GOOGLE_REVIEW_URL = "https://g.page/r/CciEVOr9XwSAEBM/review";
+
+  const state = { age: "", gender: "", symptom: [], impression: [] };
+
+  document.querySelectorAll('.options').forEach(group => {
+    const groupName = group.dataset.group;
+    const type = group.dataset.type;
+
+    group.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.textContent;
+        if (type === 'single') {
+          group.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state[groupName] = val;
+        } else {
+          btn.classList.toggle('selected');
+          if (btn.classList.contains('selected')) {
+            state[groupName].push(val);
+          } else {
+            state[groupName] = state[groupName].filter(item => item !== val);
+          }
+        }
+        generateText();
+      });
+    });
+  });
+
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function generateText() {
+    let lines = [];
+
+    // 年代・性別
+    let profile = "";
+    if (state.age && state.gender && state.gender !== "無回答") {
+      profile = `${state.age}・${state.gender}です。`;
+    } else if (state.age) {
+      profile = `${state.age}です。`;
+    } else if (state.gender && state.gender !== "無回答") {
+      profile = `${state.gender}です。`;
+    }
+
+    // 症状
+    let sympText = "";
+    const validSymp = state.symptom.filter(s => s !== "その他");
+    if (validSymp.length > 0) {
+      const joined = validSymp.join("や");
+      const intros = [
+        `${joined}に悩んでおり、こちらに伺いました。`,
+        `以前から${joined}がつらく、鍼灸治療を受けに来ました。`,
+        `${joined}の改善を目指して通い始めました。`
+      ];
+      sympText = pickRandom(intros);
+    } else if (state.symptom.includes("その他")) {
+      sympText = "体の不調を整えたくて来院しました。";
+    }
+
+    if (profile || sympText) {
+      lines.push(profile + sympText);
+    }
+
+    // 感想
+    if (state.impression.length > 0) {
+      const impMap = {
+        "施術後、体がすごく軽くなった": ["施術を受けた後は体がすごく軽くなりました。", "終わった直後から体がスッキリ軽くなったのを実感できました。"],
+        "痛みが和らぎ、動きやすくなった": ["つらかった痛みが和らぎ、とても動きやすくなりました。", "施術後は痛みが軽くなり、日常の動きが楽になりました。"],
+        "丁寧なカウンセリング・説明で安心できた": ["カウンセリングや説明がとても丁寧で、初めてでも安心して受けられました。", "親身に話を聞いて分かりやすく説明してくださり、安心感がありました。"],
+        "施術が心地よくリラックスできた": ["鍼灸の施術がとても心地よく、心身ともにリラックスできました。", "落ち着いた雰囲気の中で心地よく施術を受けられ、リラックスできました。"],
+        "原因やセルフケアまで教えてもらえた": ["不調の原因や自宅でできるセルフケアまで教えてもらえて助かりました。", "体の状態に合わせたセルフケアのアドバイスもいただけて大変参考になりました。"],
+        "またぜひ通いたいと思った": ["信頼できる先生なので、またぜひ通いたいと思います。", "今後も体のメンテナンスのために継続して通いたいと思います。"]
+      };
+
+      state.impression.forEach(imp => {
+        if (impMap[imp]) {
+          lines.push(pickRandom(impMap[imp]));
+        }
+      });
+    }
+
+    document.getElementById('reviewText').value = lines.join("\n");
+  }
+
+  function copyAndGo() {
+    const text = document.getElementById('reviewText').value;
+    if (!text) {
+      alert("まずは上の項目を1つ以上選んでください。");
+      return;
+    }
+
+    navigator.clipboard.writeText(text).then(() => {
+      const toast = document.getElementById('toast');
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+        window.location.href = GOOGLE_REVIEW_URL;
+      }, 1000);
+    }).catch(() => {
+      // コピー非対応ブラウザ用フォールバック
+      const textarea = document.getElementById('reviewText');
+      textarea.select();
+      document.execCommand('copy');
+      window.location.href = GOOGLE_REVIEW_URL;
+    });
+  }
+</script>
+
+</body>
+</html>
+
+GitHubで公開って、どうやるの？
