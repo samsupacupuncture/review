@@ -1,4 +1,3 @@
-以下の枠線内（<!DOCTYPE html> から </html> まで）のコードをすべてコピーして、GitHubの index.html に貼り付けて保存してください。
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -34,115 +33,62 @@
 
   <div class="sec"><div class="ttl">性別 <span class="bdg">1つ選択</span></div>
     <div class="opts" data-g="gender" data-t="1">
-      <button type="button" class="btn">女性</button>
-      <button type="button" class="btn">男性</button>
-      <button type="button" class="btn">無回答</button>
+      <button type="button" class="btn">女性</button><button type="button" class="btn">男性</button><button type="button" class="btn">無回答</button>
     </div>
   </div>
 
   <div class="sec"><div class="ttl">年代 <span class="bdg">1つ選択</span></div>
     <div class="opts" data-g="age" data-t="1">
-      <button type="button" class="btn">10代</button>
-      <button type="button" class="btn">20代</button>
-      <button type="button" class="btn">30代</button>
-      <button type="button" class="btn">40代</button>
-      <button type="button" class="btn">50代</button>
-      <button type="button" class="btn">60代</button>
-      <button type="button" class="btn">70代</button>
-      <button type="button" class="btn">80代</button>
-      <button type="button" class="btn">90代</button>
+      <button type="button" class="btn">10代</button><button type="button" class="btn">20代</button><button type="button" class="btn">30代</button><button type="button" class="btn">40代</button><button type="button" class="btn">50代</button><button type="button" class="btn">60代</button><button type="button" class="btn">70代</button><button type="button" class="btn">80代</button><button type="button" class="btn">90代</button>
     </div>
   </div>
 
   <div class="sec"><div class="ttl">来院回数 <span class="bdg">1つ選択</span></div>
     <div class="opts" data-g="visit" data-t="1">
-      <button type="button" class="btn">初回</button>
-      <button type="button" class="btn">2回</button>
-      <button type="button" class="btn">3回</button>
-      <button type="button" class="btn">4回</button>
-      <button type="button" class="btn">定期的</button>
+      <button type="button" class="btn">初回</button><button type="button" class="btn">2回</button><button type="button" class="btn">3回</button><button type="button" class="btn">4回</button><button type="button" class="btn">定期的</button>
     </div>
   </div>
 
   <div class="sec"><div class="ttl">お悩みの症状 <span class="bdg">複数選択可</span></div>
     <div class="opts" data-g="symp" data-t="m">
-      <button type="button" class="btn">頭痛</button>
-      <button type="button" class="btn">首肩こり</button>
-      <button type="button" class="btn">四十肩・五十肩</button>
-      <button type="button" class="btn">肘の痛み</button>
-      <button type="button" class="btn">腰痛</button>
-      <button type="button" class="btn">坐骨神経痛</button>
-      <button type="button" class="btn">膝の痛み</button>
-      <button type="button" class="btn">シンスプリント</button>
-      <button type="button" class="btn">アキレス腱炎</button>
-      <button type="button" class="btn">足底筋膜炎</button>
-      <button type="button" class="btn">足の痛み・しびれ</button>
-      <button type="button" class="btn">慢性疲労・全身のだるさ</button>
-      <button type="button" class="btn">不眠</button>
-      <button type="button" class="btn">眼精疲労</button>
-      <button type="button" class="btn">花粉症・アレルギー性鼻炎</button>
-      <button type="button" class="btn" id="otherBtn">その他</button>
+      <button type="button" class="btn">頭痛</button><button type="button" class="btn">首肩こり</button><button type="button" class="btn">四十肩・五十肩</button><button type="button" class="btn">肘の痛み</button><button type="button" class="btn">腰痛</button><button type="button" class="btn">坐骨神経痛</button><button type="button" class="btn">膝の痛み</button><button type="button" class="btn">シンスプリント</button><button type="button" class="btn">アキレス腱炎</button><button type="button" class="btn">足底筋膜炎</button><button type="button" class="btn">足の痛み・しびれ</button><button type="button" class="btn">慢性疲労・全身のだるさ</button><button type="button" class="btn">不眠</button><button type="button" class="btn">眼精疲労</button><button type="button" class="btn">花粉症・アレルギー性鼻炎</button><button type="button" class="btn" id="otherBtn">その他</button>
     </div>
     <input type="text" id="otherIn" placeholder="具体的な症状があればご入力ください" oninput="make()">
   </div>
 
   <div class="sec"><div class="ttl">1. 鍼（はり）の感触について <span class="bdg">複数選択可</span></div>
     <div class="opts" data-g="i1" data-t="m">
-      <button type="button" class="btn">思ったより優しかった</button>
-      <button type="button" class="btn">気持ちよかった</button>
-      <button type="button" class="btn">ちょうど良い刺激だった</button>
-      <button type="button" class="btn">少し刺激が強く感じた</button>
-      <button type="button" class="btn">独特の響きに驚いた</button>
+      <button type="button" class="btn">思ったより優しかった</button><button type="button" class="btn">気持ちよかった</button><button type="button" class="btn">ちょうど良い刺激だった</button><button type="button" class="btn">少し刺激が強く感じた</button><button type="button" class="btn">独特の響きに驚いた</button>
     </div>
   </div>
 
   <div class="sec"><div class="ttl">2. 施術後の体の変化・改善具合 <span class="bdg">複数選択可</span></div>
     <div class="opts" data-g="i2" data-t="m">
-      <button type="button" class="btn">体が軽くなった</button>
-      <button type="button" class="btn">痛みが楽になった</button>
-      <button type="button" class="btn">動きやすくなった</button>
-      <button type="button" class="btn">体がポカポカ温まった</button>
-      <button type="button" class="btn">これからじわじわ効きそう</button>
+      <button type="button" class="btn">体が軽くなった</button><button type="button" class="btn">痛みが楽になった</button><button type="button" class="btn">動きやすくなった</button><button type="button" class="btn">体がポカポカ温まった</button><button type="button" class="btn">これからじわじわ効きそう</button><button type="button" class="btn">すぐに効果は実感できなかった</button>
     </div>
   </div>
 
   <div class="sec"><div class="ttl">3. 院の雰囲気について <span class="bdg">複数選択可</span></div>
     <div class="opts" data-g="i3" data-t="m">
-      <button type="button" class="btn">リラックスできた</button>
-      <button type="button" class="btn">清潔感があった</button>
-      <button type="button" class="btn">静かで落ち着けた</button>
-      <button type="button" class="btn">少し緊張した</button>
-      <button type="button" class="btn">お灸の香りが気になった</button>
+      <button type="button" class="btn">リラックスできた</button><button type="button" class="btn">清潔感があった</button><button type="button" class="btn">静かで落ち着けた</button><button type="button" class="btn">少し緊張した</button><button type="button" class="btn">お灸の香りが気になった</button>
     </div>
   </div>
 
   <div class="sec"><div class="ttl">4. 先生の対応について <span class="bdg">複数選択可</span></div>
     <div class="opts" data-g="i4" data-t="m">
-      <button type="button" class="btn">話しやすかった</button>
-      <button type="button" class="btn">説明が分かりやすかった</button>
-      <button type="button" class="btn">悩みをしっかり聞いてくれた</button>
-      <button type="button" class="btn">丁寧な施術だった</button>
-      <button type="button" class="btn">ちょっと不安だった</button>
+      <button type="button" class="btn">話しやすかった</button><button type="button" class="btn">説明が分かりやすかった</button><button type="button" class="btn">悩みをしっかり聞いてくれた</button><button type="button" class="btn">丁寧な施術だった</button><button type="button" class="btn">ちょっと不安だった</button>
     </div>
   </div>
 
   <div class="sec"><div class="ttl">5. 通いやすさについて <span class="bdg">複数選択可</span></div>
     <div class="opts" data-g="i5" data-t="m">
-      <button type="button" class="btn">自宅や職場から近い</button>
-      <button type="button" class="btn">駅から通いやすい</button>
-      <button type="button" class="btn">ちょっと通いにくい</button>
-      <button type="button" class="btn">予約が取りやすい</button>
-      <button type="button" class="btn">料金プランが分かりやすい</button>
+      <button type="button" class="btn">自宅や職場から近い</button><button type="button" class="btn">駅から通いやすい</button><button type="button" class="btn">ちょっと通いにくい</button><button type="button" class="btn">予約が取りやすい</button><button type="button" class="btn">料金プランが分かりやすい</button>
     </div>
   </div>
 
   <div class="sec"><div class="ttl">6. 今後について <span class="bdg">複数選択可</span></div>
     <div class="opts" data-g="i6" data-t="m">
-      <button type="button" class="btn">またお世話になりたい</button>
-      <button type="button" class="btn">定期的にメンテナンスしたい</button>
-      <button type="button" class="btn">症状が落ち着くまで通いたい</button>
-      <button type="button" class="btn">また辛くなったら相談したい</button>
-      <button type="button" class="btn">しばらく様子をみたい</button>
+      <button type="button" class="btn">またお世話になりたい</button><button type="button" class="btn">定期的にメンテナンスしたい</button><button type="button" class="btn">症状が落ち着くまで通いたい</button><button type="button" class="btn">また辛くなったら相談したい</button><button type="button" class="btn">しばらく様子をみたい</button>
     </div>
   </div>
 
@@ -171,7 +117,7 @@
 const URL_GO = "https://g.page/r/CciEVOr9XwSAEBM/review";
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuf = a => [...a].sort(() => Math.random() - 0.5);
-const getV = g => [...document.querySelectorAll('[data-g="' + g + '"] .on')].map(b => b.textContent);
+const getV = g => [...document.querySelectorAll(`[data-g="${g}"] .on`)].map(b => b.textContent);
 
 document.querySelectorAll('.opts').forEach(box => {
   box.addEventListener('click', e => {
@@ -202,6 +148,7 @@ const D = {
   "動きやすくなった": ["重かった体がスムーズに動きやすくなりました！", "可動域が広がったのか、とても動きやすくなりました。"],
   "体がポカポカ温まった": ["血流が良くなったのか、手足まで体がポカポカ温まりました！", "施術の途中から体がじんわりポカポカ温まってきました。"],
   "これからじわじわ効きそう": ["ここからじわじわ効いてきそうな感覚があります。", "施術後から体が緩んでいく感じがあり、これから効果が出るのが楽しみです。"],
+  "すぐに効果は実感できなかった": ["1回で劇的に変わるというより、ここから少しずつ変化していくのが楽しみです。", "長年の症状なので一度で劇的な変化とまではいきませんが、体が緩んだ感覚はありました。"],
   "リラックスできた": ["院内はとてもリラックスできる空間でした。", "落ち着いた雰囲気の中で心身ともにリラックスできました。"],
   "清潔感があった": ["院内は清潔感があり、気持ちよく過ごせました。", "とても綺麗で清潔感があるので安心して通えます。"],
   "静かで落ち着けた": ["静かで落ち着いた雰囲気でゆっくり受けられました。", "周囲が気にならない静かな環境で落ち着けました。"],
@@ -235,13 +182,13 @@ function make() {
   if (prof) p1.push(prof + 'です。');
   if (sy.length) {
     const j = sy.join('や');
-    p1.push(v === '定期的' ? j + 'のケアのために通っています。' : pick([j + 'に悩んでおり伺いました。', '以前から' + j + 'がつらく来院しました。']));
+    p1.push(v === '定期的' ? `${j}のケアのために通っています。` : pick([`${j}に悩んでおり伺いました。`, `以前から${j}がつらく来院しました。`]));
   } else if (getV('symp').includes('その他')) {
     p1.push('体の不調を整えたくて来院しました。');
   }
   if (v === '初回') p1.push(pick(['初めて伺いました。', '今回が初回の利用です。']));
   else if (v === '定期的') p1.push(pick(['定期的にお世話になっています。', 'メンテナンスで定期的に通っています。']));
-  else if (v) p1.push('今回で' + v + '目の来院です。');
+  else if (v) p1.push(`今回で${v}目の来院です。`);
 
   let p2 = [];
   shuf(['i1', 'i2', 'i3', 'i4']).forEach(k => getV(k).forEach(x => D[x] && p2.push(pick(D[x]))));
