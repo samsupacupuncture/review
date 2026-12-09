@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ご来院アンケート・クチコミ作成サポート</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif; background: #f4f7f6; color: #333; margin: 0; padding: 14px; line-height: 1.5; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Kaku Gothic ProN", sans-serif; background: #f4f7f6; color: #333; margin: 0; padding: 14px; line-height: 1.5; }
   .box { max-width: 520px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
   h1 { font-size: 1.25rem; text-align: center; color: #2c6e49; margin: 0 0 6px; }
   .desc { font-size: 0.85rem; color: #666; text-align: center; margin-bottom: 20px; }
@@ -16,39 +16,196 @@
   .btn { background: #f3f6f4; border: 1px solid #d5e0da; border-radius: 20px; padding: 8px 13px; font-size: 0.88rem; cursor: pointer; color: #333; font-family: inherit; -webkit-tap-highlight-color: transparent; }
   .btn.on { background: #2c6e49; color: #fff; border-color: #2c6e49; font-weight: bold; }
   input[type="text"], textarea { width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; box-sizing: border-box; font-family: inherit; }
-  #otherIn { margin-top: 8px; display: none; }
-  #freeIn { height: 70px; }
-  #out { height: 155px; background: #fcfdfd; border: 1px solid #2c6e49; }
-  .act { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; }
+  #otherBox { margin-top: 8px; display: none; }
+  #freeIn { height: 75px; }
+  #out { height: 160px; background: #fcfdfd; border: 1px solid #2c6e49; }
+  .act { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
   .re { background: #e8f0ec; color: #2c6e49; border: 1px solid #2c6e49; }
   .go { background: #2c6e49; color: #fff; font-size: 1.05rem; box-shadow: 0 4px 8px rgba(44,110,73,0.2); }
-  .nick-box { background: #f0f7f3; border: 1px solid #c5ddd0; border-radius: 10px; padding: 14px; margin-top: 18px; }
-  .nick-ttl { font-weight: bold; font-size: 0.92rem; color: #2c6e49; margin-bottom: 6px; }
-  .nick-txt { font-size: 0.82rem; color: #444; margin: 0 0 10px; }
-  .nick-btn { display: block; width: 100%; padding: 10px; background: #fff; color: #2c6e49; border: 1px solid #2c6e49; border-radius: 8px; text-align: center; text-decoration: none; font-weight: bold; font-size: 0.88rem; box-sizing: border-box; }
-  .nick-sub { font-size: 0.76rem; color: #666; margin-top: 8px; }
-  .note { font-size: 0.78rem; color: #555; background: #f8f9fa; padding: 12px; border-radius: 8px; margin-top: 14px; border: 1px solid #eee; }
-  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; padding: 10px 22px; border-radius: 20px; font-size: 0.9rem; display: none; z-index: 999; }
+  .nick-btn { background: #fff; color: #2c6e49; border: 1px solid #2c6e49; font-size: 0.9rem; padding: 11px; margin-top: 10px; }
+  .note { font-size: 0.78rem; color: #555; background: #f8f9fa; padding: 14px; border-radius: 8px; margin-top: 18px; border: 1px solid #eee; line-height: 1.6; }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; padding: 10px 22px; border-radius: 20px; font-size: 0.9rem; display: none; z-index: 999; white-space: nowrap; }
 </style>
+</head>
+<body>
+<div class="box">
+  <h1>ご来院ありがとうございます</h1>
+  <p class="desc">当てはまる項目をタップするだけで、Googleクチコミ用の文章を自動で作成します（約15秒）。</p>
+
+  <div class="sec"><div class="ttl">年齢 <span class="bdg">1つ選択</span></div>
+    <div class="opts" id="g-age">
+      <button type="button" class="btn" onclick="tap(this,'age',1)">小学生</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">中学生</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">高校生</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">大学生</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">会社員</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">10代</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">20代</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">30代</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">40代</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">50代</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">60代</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">70代</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">80代</button>
+      <button type="button" class="btn" onclick="tap(this,'age',1)">90代</button>
+    </div>
+  </div>
+
+  <div class="sec"><div class="ttl">性別 <span class="bdg">1つ選択</span></div>
+    <div class="opts" id="g-gender">
+      <button type="button" class="btn" onclick="tap(this,'gender',1)">男</button>
+      <button type="button" class="btn" onclick="tap(this,'gender',1)">女</button>
+      <button type="button" class="btn" onclick="tap(this,'gender',1)">無回答</button>
+    </div>
+  </div>
+
+  <div class="sec"><div class="ttl">来院回数 <span class="bdg">1つ選択</span></div>
+    <div class="opts" id="g-visit">
+      <button type="button" class="btn" onclick="tap(this,'visit',1)">初回</button>
+      <button type="button" class="btn" onclick="tap(this,'visit',1)">2回</button>
+      <button type="button" class="btn" onclick="tap(this,'visit',1)">3回</button>
+      <button type="button" class="btn" onclick="tap(this,'visit',1)">4回</button>
+      <button type="button" class="btn" onclick="tap(this,'visit',1)">定期的</button>
+    </div>
+  </div>
+
+  <div class="sec"><div class="ttl">お悩みの症状 <span class="bdg">複数選択可</span></div>
+    <div class="opts" id="g-symp">
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">頭痛</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">首肩こり</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">四十肩・五十肩</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">肘の痛み</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">腰痛</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">坐骨神経痛</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">膝の痛み</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">シンスプリント</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">アキレス腱炎</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">足底筋膜炎</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">足の痛み・しびれ</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">慢性疲労・全身のだるさ</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">不眠</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">眼精疲労</button>
+      <button type="button" class="btn" onclick="tap(this,'symp',0)">花粉症・アレルギー性鼻炎</button>
+      <button type="button" class="btn" id="otherBtn" onclick="tap(this,'symp',0)">その他</button>
+    </div>
+    <div id="otherBox">
+      <input type="text" id="otherIn" placeholder="具体的な症状をご記入ください（任意）" oninput="make()">
+    </div>
+  </div>
+
+  <div class="sec"><div class="ttl">1. 鍼（はり）の感触について <span class="bdg">複数選択可</span></div>
+    <div class="opts" id="g-i1">
+      <button type="button" class="btn" onclick="tap(this,'i1',0)">思ったより優しかった</button>
+      <button type="button" class="btn" onclick="tap(this,'i1',0)">気持ちよかった</button>
+      <button type="button" class="btn" onclick="tap(this,'i1',0)">ちょうど良い刺激だった</button>
+      <button type="button" class="btn" onclick="tap(this,'i1',0)">少し刺激が強く感じた</button>
+      <button type="button" class="btn" onclick="tap(this,'i1',0)">独特の響きに驚いた</button>
+    </div>
+  </div>
+
+  <div class="sec"><div class="ttl">2. 施術後の体の変化・改善具合 <span class="bdg">複数選択可</span></div>
+    <div class="opts" id="g-i2">
+      <button type="button" class="btn" onclick="tap(this,'i2',0)">体が軽くなった</button>
+      <button type="button" class="btn" onclick="tap(this,'i2',0)">痛みが楽になった</button>
+      <button type="button" class="btn" onclick="tap(this,'i2',0)">動きやすくなった</button>
+      <button type="button" class="btn" onclick="tap(this,'i2',0)">体がポカポカ温まった</button>
+      <button type="button" class="btn" onclick="tap(this,'i2',0)">これからじわじわ効きそう</button>
+      <button type="button" class="btn" onclick="tap(this,'i2',0)">すぐに効果は実感できなかった</button>
+    </div>
+  </div>
+
+  <div class="sec"><div class="ttl">3. 院の雰囲気について <span class="bdg">複数選択可</span></div>
+    <div class="opts" id="g-i3">
+      <button type="button" class="btn" onclick="tap(this,'i3',0)">リラックスできた</button>
+      <button type="button" class="btn" onclick="tap(this,'i3',0)">清潔感があった</button>
+      <button type="button" class="btn" onclick="tap(this,'i3',0)">静かで落ち着けた</button>
+      <button type="button" class="btn" onclick="tap(this,'i3',0)">少し緊張した</button>
+      <button type="button" class="btn" onclick="tap(this,'i3',0)">お灸の香りが気になった</button>
+    </div>
+  </div>
+
+  <div class="sec"><div class="ttl">4. 先生の対応について <span class="bdg">複数選択可</span></div>
+    <div class="opts" id="g-i4">
+      <button type="button" class="btn" onclick="tap(this,'i4',0)">話しやすかった</button>
+      <button type="button" class="btn" onclick="tap(this,'i4',0)">説明が分かりやすかった</button>
+      <button type="button" class="btn" onclick="tap(this,'i4',0)">悩みをしっかり聞いてくれた</button>
+      <button type="button" class="btn" onclick="tap(this,'i4',0)">丁寧な施術だった</button>
+      <button type="button" class="btn" onclick="tap(this,'i4',0)">ちょっと不安だった</button>
+    </div>
+  </div>
+
+  <div class="sec"><div class="ttl">5. 通いやすさについて <span class="bdg">複数選択可</span></div>
+    <div class="opts" id="g-i5">
+      <button type="button" class="btn" onclick="tap(this,'i5',0)">自宅や職場から近い</button>
+      <button type="button" class="btn" onclick="tap(this,'i5',0)">駅から通いやすい</button>
+      <button type="button" class="btn" onclick="tap(this,'i5',0)">ちょっと通いにくい</button>
+      <button type="button" class="btn" onclick="tap(this,'i5',0)">予約が取りやすい</button>
+      <button type="button" class="btn" onclick="tap(this,'i5',0)">料金プランが分かりやすい</button>
+    </div>
+  </div>
+
+  <div class="sec"><div class="ttl">6. 今後について <span class="bdg">複数選択可</span></div>
+    <div class="opts" id="g-i6">
+      <button type="button" class="btn" onclick="tap(this,'i6',0)">またお世話になりたい</button>
+      <button type="button" class="btn" onclick="tap(this,'i6',0)">定期的にメンテナンスしたい</button>
+      <button type="button" class="btn" onclick="tap(this,'i6',0)">症状が落ち着くまで通いたい</button>
+      <button type="button" class="btn" onclick="tap(this,'i6',0)">また辛くなったら相談したい</button>
+      <button type="button" class="btn" onclick="tap(this,'i6',0)">しばらく様子をみたい</button>
+    </div>
+  </div>
+
+  <div class="sec"><div class="ttl">7. 自由記述欄 <span class="bdg">任意</span></div>
+    <textarea id="freeIn" placeholder="印象に残ったことや一言メッセージがあればお書きください（単語だけでもOK）" oninput="make()"></textarea>
+  </div>
+
+  <div class="sec"><div class="ttl">自動作成・最適化されたクチコミ文章</div>
+    <p style="font-size:0.78rem;color:#666;margin:0 0 6px;">※選択内容と自由記述を組み合わせて自然な文章に整えています。自由に編集も可能です。</p>
+    <textarea id="out" placeholder="上の項目を選ぶと、ここに文章が自動で作られます。"></textarea>
+    <button type="button" class="act re" onclick="make()">🔄 別の言い回し・構成に最適化</button>
+    <button type="button" class="act go" onclick="copyGo()">📋 文章をコピーしてGoogleクチコミへ</button>
+    <a href="https://www.google.com/maps/contrib/" target="_blank" rel="noopener noreferrer" class="act nick-btn">👤 クチコミ用の表示名（ニックネーム）を変更する</a>
+  </div>
+
+  <div class="note">
+    <strong>【投稿の手順】</strong><br>
+    ① 緑のボタンを押すと文章がコピーされ、Googleの投稿画面が開きます。<br>
+    ② 星の数を選び、入力欄を長押しして「ペースト（貼り付け）」を押してください。<br><br>
+    <strong>※本名を出したくない方へ：</strong><br>
+    上の「クチコミ用の表示名（ニックネーム）を変更する」ボタンからGoogleのプロフィール画面を開き、「プロフィールを編集」＞「カスタムの表示名を使用」をオンにすると、本名を変えずに好きなニックネームで投稿できます。
+  </div>
+</div>
+<div id="toast">文章をコピーしました！</div>
+
 <script>
 const URL_GO = "https://g.page/r/CciEVOr9XwSAEBM/review";
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const shuf = a => [...a].sort(() => Math.random() - 0.5);
-const getV = g => [...document.querySelectorAll('[data-g="' + g + '"] .on')].map(b => b.textContent);
+const NL = String.fromCharCode(10);
+const pick = function(a) { return a[Math.floor(Math.random() * a.length)]; };
+const shuf = function(a) { return a.slice().sort(function() { return Math.random() - 0.5; }); };
+const getV = function(g) {
+  const els = document.querySelectorAll('#g-' + g + ' .on');
+  const res = [];
+  for (let i = 0; i < els.length; i++) res.push(els[i].textContent);
+  return res;
+};
 
-function tap(b, t) {
-  const box = b.parentElement;
-  if (t === '1') {
-    const was = b.classList.contains('on');
-    box.querySelectorAll('.btn').forEach(x => x.classList.remove('on'));
-    if (!was) b.classList.add('on');
+function tap(btn, group, single) {
+  if (single === 1) {
+    const was = btn.classList.contains('on');
+    const all = document.querySelectorAll('#g-' + group + ' .btn');
+    for (let i = 0; i < all.length; i++) all[i].classList.remove('on');
+    if (!was) btn.classList.add('on');
   } else {
-    b.classList.toggle('on');
+    btn.classList.toggle('on');
   }
-  if (b.id === 'otherBtn') {
+  if (btn.id === 'otherBtn') {
+    const box = document.getElementById('otherBox');
     const inp = document.getElementById('otherIn');
-    inp.style.display = b.classList.contains('on') ? 'block' : 'none';
-    if (b.classList.contains('on')) inp.focus();
+    if (btn.classList.contains('on')) {
+      box.style.display = 'block';
+      inp.focus();
+    } else {
+      box.style.display = 'none';
+    }
   }
   make();
 }
@@ -57,14 +214,14 @@ const D = {
   "思ったより優しかった": ["鍼は思ったより優しい刺激で安心でした。", "想像していたよりずっと優しい刺激で心地よかったです。"],
   "気持ちよかった": ["鍼の刺激がとても気持ちよく、リラックスできました。", "ツボにしっかり入る感じでとても気持ちよかったです。"],
   "ちょうど良い刺激だった": ["鍼の加減が私にはちょうど良い刺激でした。", "強すぎず弱すぎず、絶妙にちょうど良い刺激でした。"],
-  "少し刺激が強く感じた": ["少ししっかりめの刺激でしたが、効いている実感がありました。", "場所によっては少し刺激を感じましたが、深部まで届いている感じでした。"],
+  "少し刺激が強く感じた": ["少ししっかりめの刺激でしたが、その分効いている実感がありました。", "場所によっては少し刺激を感じましたが、奥まで届いている感じでした。"],
   "独特の響きに驚いた": ["鍼ならではの独特の響く感覚に最初は驚きましたが、クセになりそうです。", "奥にズーンと響く感覚が新鮮で、しっかり効いている感じがしました。"],
   "体が軽くなった": ["施術後は体がスッと軽くなり驚きました！", "終わった直後から体が驚くほど軽くなりました。"],
   "痛みが楽になった": ["つらかった痛みがだいぶ楽になりました！", "施術後は痛みが和らぎ、ホッとしました。"],
   "動きやすくなった": ["重かった体がスムーズに動きやすくなりました！", "可動域が広がったのか、とても動きやすくなりました。"],
   "体がポカポカ温まった": ["血流が良くなったのか、手足まで体がポカポカ温まりました！", "施術の途中から体がじんわりポカポカ温まってきました。"],
   "これからじわじわ効きそう": ["ここからじわじわ効いてきそうな感覚があります。", "施術後から体が緩んでいく感じがあり、これから効果が出るのが楽しみです。"],
-  "すぐに効果は実感できなかった": ["1回で劇的に変わるというより、ここから少しずつ変化していくのが楽しみです。", "まだ大きな変化はこれからですが、体が緩む感覚はありました。"],
+  "すぐに効果は実感できなかった": ["1回で劇的に変わるというより、ここから少しずつ変化していくのが楽しみです。", "まだ1回目なので劇的な変化はこれからですが、体が緩む感覚はありました。"],
   "リラックスできた": ["院内はとてもリラックスできる空間でした。", "落ち着いた雰囲気の中で心身ともにリラックスできました。"],
   "清潔感があった": ["院内は清潔感があり、気持ちよく過ごせました。", "とても綺麗で清潔感があるので安心して通えます。"],
   "静かで落ち着けた": ["静かで落ち着いた雰囲気でゆっくり受けられました。", "周囲が気にならない静かな環境で落ち着けました。"],
@@ -87,166 +244,111 @@ const D = {
   "しばらく様子をみたい": ["まずは今回の施術でしばらく様子をみてみたいと思います。", "教えていただいたことを意識しつつ、しばらく経過をみてみます。"]
 };
 
-function optimizeFreeText(raw, hasPositive) {
-  let t = raw.trim();
+function optimizeFreeText(raw, hasBody) {
+  let t = raw.replace(/\s+/g, ' ').trim();
   if (!t) return "";
-  t = t.replace(/[。！!？?]+$/, "");
-  if (t.length <= 15 && !/(した|です|ます|だった|かった|思う|感じ)/.test(t)) {
-    return "特に" + t + "点もとても良かったです。";
+  t = t.replace(/[。！!？?]+$/, '');
+  const isShortPhrase = t.length <= 18 && !/(です|ます|した|でした|ました|たい|ない|良い|よい|いい)$/.test(t);
+  const hasNegHint = /(痛い|痛かった|不安|緊張|迷った|分かりにくい|高い|待ち時間|狭い|寒い|暑い)/.test(t);
+  if (hasNegHint) {
+    if (isShortPhrase) return "最初は" + t + "点もありましたが、総合的には満足しています。";
+    return t + "が、丁寧に対応していただき安心できました。";
   }
-  if (/(痛かった|痛い|合わなかった|不安|迷った|遠かった)/.test(t) && hasPositive) {
-    return "最初は" + t + "ものの、結果的にとても満足しています。";
+  if (isShortPhrase) {
+    const templates = hasBody
+      ? ["特に「" + t + "」という点もとても良かったです。", "また、" + t + "のも嬉しいポイントでした。"]
+      : [t + "点がとても印象的でした。"];
+    return pick(templates);
   }
   return t + "。";
 }
 
 function make() {
-  const [a] = getV('age');
-  const [gRaw] = getV('gender');
-  const [v] = getV('visit');
-  const g = gRaw === '男' ? '男性' : (gRaw === '女' ? '女性' : '');
+  const a = getV('age')[0] || "";
+  const gRaw = getV('gender')[0] || "";
+  const v = getV('visit')[0] || "";
+  const gDisp = gRaw === "男" ? "男性" : (gRaw === "女" ? "女性" : "");
 
-  let sy = getV('symp').filter(x => x !== 'その他');
+  let headerLine = "";
+  if (a && gDisp) {
+    headerLine = a + "\u3000" + gDisp;
+  } else if (a) {
+    headerLine = a;
+  } else if (gDisp) {
+    headerLine = gDisp;
+  }
+
+  const syAll = getV('symp');
+  const sy = [];
+  for (let i = 0; i < syAll.length; i++) {
+    if (syAll[i] !== 'その他') sy.push(syAll[i]);
+  }
   const oth = document.getElementById('otherIn').value.trim();
-  if (getV('symp').includes('その他') && oth) sy.push(oth);
+  if (syAll.indexOf('その他') !== -1 && oth) sy.push(oth);
 
-  let header = [a, g].filter(Boolean).join('　');
-
-  let p1 = [];
-  if (sy.length) {
+  const p1 = [];
+  if (sy.length > 0) {
     const j = sy.join('や');
-    p1.push(v === '定期的' ? j + 'のケアのために通っています。' : pick([j + 'に悩んでおり伺いました。', '以前から' + j + 'がつらく来院しました。', j + 'を改善したくてお世話になりました。']));
-  } else if (getV('symp').includes('その他')) {
+    if (v === '定期的') {
+      p1.push(pick([j + 'のケアのために定期的に通っています。', 'もともと' + j + 'がつらく、メンテナンスでお世話になっています。']));
+    } else {
+      p1.push(pick([j + 'に悩んでおり伺いました。', '以前から' + j + 'がつらく来院しました。', j + 'を改善したくてお願いしました。']));
+    }
+  } else if (syAll.indexOf('その他') !== -1) {
     p1.push('体の不調を整えたくて来院しました。');
   }
-  if (v === '初回') p1.push(pick(['初めて伺いました。', '今回が初回の利用です。']));
-  else if (v === '定期的') p1.push(pick(['定期的にお世話になっています。', 'メンテナンスで定期的に通っています。']));
-  else if (v) p1.push('今回で' + v + '目の来院です。');
 
-  let p2 = [];
-  const groups = shuf(['i1', 'i2', 'i3', 'i4']);
-  groups.forEach(k => getV(k).forEach(x => { if (D[x]) p2.push(pick(D[x])); }));
-  getV('i5').forEach(x => { if (D[x]) p2.push(pick(D[x])); });
+  if (v === '初回') p1.push(pick(['今回が初回の利用です。', '初めてお世話になりました。']));
+  else if (v === '定期的' && sy.length === 0) p1.push('いつも定期的にお世話になっています。');
+  else if (v && v !== '定期的') p1.push('今回で' + v + '目の来院です。');
 
-  const fr = document.getElementById('freeIn').value;
-  const hasPos = getV('i2').some(x => x !== 'すぐに効果は実感できなかった') || getV('i6').includes('またお世話になりたい');
-  const optFr = optimizeFreeText(fr, hasPos);
-  if (optFr) p2.push(optFr);
+  const p2 = [];
+  const order = shuf(['i1', 'i2', 'i3', 'i4']);
+  for (let k = 0; k < order.length; k++) {
+    const vals = getV(order[k]);
+    for (let i = 0; i < vals.length; i++) {
+      if (D[vals[i]]) p2.push(pick(D[vals[i]]));
+    }
+  }
+  const v5 = getV('i5');
+  for (let i = 0; i < v5.length; i++) {
+    if (D[v5[i]]) p2.push(pick(D[v5[i]]));
+  }
 
-  let p3 = getV('i6').map(x => D[x] ? pick(D[x]) : '').filter(Boolean);
+  const freeOpt = optimizeFreeText(document.getElementById('freeIn').value, p2.length > 0);
+  if (freeOpt) p2.push(freeOpt);
 
-  const nl = String.fromCharCode(10);
-  const result = [header, p1.join(''), p2.join(''), p3.join('')].filter(Boolean).join(nl);
-  document.getElementById('out').value = result;
+  const p3 = [];
+  const v6 = getV('i6');
+  for (let i = 0; i < v6.length; i++) {
+    if (D[v6[i]]) p3.push(pick(D[v6[i]]));
+  }
+
+  const blocks = [];
+  if (headerLine) blocks.push(headerLine);
+  if (p1.length > 0) blocks.push(p1.join(''));
+  if (p2.length > 0) blocks.push(p2.join(''));
+  if (p3.length > 0) blocks.push(p3.join(''));
+
+  document.getElementById('out').value = blocks.join(NL);
 }
 
 function copyGo() {
   const el = document.getElementById('out');
   if (!el.value.trim()) { alert('まずは上の項目を1つ以上選んでください。'); return; }
-  const done = () => {
+  const done = function() {
     const t = document.getElementById('toast');
     t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; window.location.href = URL_GO; }, 800);
+    setTimeout(function() { t.style.display = 'none'; window.location.href = URL_GO; }, 800);
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(el.value).then(done).catch(() => { el.select(); document.execCommand('copy'); done(); });
+    navigator.clipboard.writeText(el.value).then(done).catch(function() {
+      el.select(); el.setSelectionRange(0, 99999); document.execCommand('copy'); done();
+    });
   } else {
-    el.select(); document.execCommand('copy'); done();
+    el.select(); el.setSelectionRange(0, 99999); document.execCommand('copy'); done();
   }
 }
 </script>
-</head>
-<body>
-<div class="box">
-  <h1>ご来院ありがとうございます</h1>
-  <p class="desc">当てはまる項目をタップするだけで、Googleクチコミ用の文章を自動で作成します。</p>
-
-  <div class="sec"><div class="ttl">年齢 <span class="bdg">1つ選択</span></div>
-    <div class="opts" data-g="age">
-      <button type="button" class="btn" onclick="tap(this,'1')">小学生</button><button type="button" class="btn" onclick="tap(this,'1')">中学生</button><button type="button" class="btn" onclick="tap(this,'1')">高校生</button><button type="button" class="btn" onclick="tap(this,'1')">大学生</button><button type="button" class="btn" onclick="tap(this,'1')">会社員</button><button type="button" class="btn" onclick="tap(this,'1')">10代</button><button type="button" class="btn" onclick="tap(this,'1')">20代</button><button type="button" class="btn" onclick="tap(this,'1')">30代</button><button type="button" class="btn" onclick="tap(this,'1')">40代</button><button type="button" class="btn" onclick="tap(this,'1')">50代</button><button type="button" class="btn" onclick="tap(this,'1')">60代</button><button type="button" class="btn" onclick="tap(this,'1')">70代</button><button type="button" class="btn" onclick="tap(this,'1')">80代</button><button type="button" class="btn" onclick="tap(this,'1')">90代</button>
-    </div>
-  </div>
-
-  <div class="sec"><div class="ttl">性別 <span class="bdg">1つ選択</span></div>
-    <div class="opts" data-g="gender">
-      <button type="button" class="btn" onclick="tap(this,'1')">男</button><button type="button" class="btn" onclick="tap(this,'1')">女</button><button type="button" class="btn" onclick="tap(this,'1')">無回答</button>
-    </div>
-  </div>
-
-  <div class="sec"><div class="ttl">来院回数 <span class="bdg">1つ選択</span></div>
-    <div class="opts" data-g="visit">
-      <button type="button" class="btn" onclick="tap(this,'1')">初回</button><button type="button" class="btn" onclick="tap(this,'1')">2回</button><button type="button" class="btn" onclick="tap(this,'1')">3回</button><button type="button" class="btn" onclick="tap(this,'1')">4回</button><button type="button" class="btn" onclick="tap(this,'1')">定期的</button>
-    </div>
-  </div>
-
-  <div class="sec"><div class="ttl">お悩みの症状 <span class="bdg">複数選択可</span></div>
-    <div class="opts" data-g="symp">
-      <button type="button" class="btn" onclick="tap(this,'m')">頭痛</button><button type="button" class="btn" onclick="tap(this,'m')">首肩こり</button><button type="button" class="btn" onclick="tap(this,'m')">四十肩・五十肩</button><button type="button" class="btn" onclick="tap(this,'m')">肘の痛み</button><button type="button" class="btn" onclick="tap(this,'m')">腰痛</button><button type="button" class="btn" onclick="tap(this,'m')">坐骨神経痛</button><button type="button" class="btn" onclick="tap(this,'m')">膝の痛み</button><button type="button" class="btn" onclick="tap(this,'m')">シンスプリント</button><button type="button" class="btn" onclick="tap(this,'m')">アキレス腱炎</button><button type="button" class="btn" onclick="tap(this,'m')">足底筋膜炎</button><button type="button" class="btn" onclick="tap(this,'m')">足の痛み・しびれ</button><button type="button" class="btn" onclick="tap(this,'m')">慢性疲労・全身のだるさ</button><button type="button" class="btn" onclick="tap(this,'m')">不眠</button><button type="button" class="btn" onclick="tap(this,'m')">眼精疲労</button><button type="button" class="btn" onclick="tap(this,'m')">花粉症・アレルギー性鼻炎</button><button type="button" class="btn" id="otherBtn" onclick="tap(this,'m')">その他</button>
-    </div>
-    <input type="text" id="otherIn" placeholder="具体的な症状をご記入ください（任意）" oninput="make()">
-  </div>
-
-  <div class="sec"><div class="ttl">1. 鍼（はり）の感触について <span class="bdg">複数選択可</span></div>
-    <div class="opts" data-g="i1">
-      <button type="button" class="btn" onclick="tap(this,'m')">思ったより優しかった</button><button type="button" class="btn" onclick="tap(this,'m')">気持ちよかった</button><button type="button" class="btn" onclick="tap(this,'m')">ちょうど良い刺激だった</button><button type="button" class="btn" onclick="tap(this,'m')">少し刺激が強く感じた</button><button type="button" class="btn" onclick="tap(this,'m')">独特の響きに驚いた</button>
-    </div>
-  </div>
-
-  <div class="sec"><div class="ttl">2. 施術後の体の変化・改善具合 <span class="bdg">複数選択可</span></div>
-    <div class="opts" data-g="i2">
-      <button type="button" class="btn" onclick="tap(this,'m')">体が軽くなった</button><button type="button" class="btn" onclick="tap(this,'m')">痛みが楽になった</button><button type="button" class="btn" onclick="tap(this,'m')">動きやすくなった</button><button type="button" class="btn" onclick="tap(this,'m')">体がポカポカ温まった</button><button type="button" class="btn" onclick="tap(this,'m')">これからじわじわ効きそう</button><button type="button" class="btn" onclick="tap(this,'m')">すぐに効果は実感できなかった</button>
-    </div>
-  </div>
-
-  <div class="sec"><div class="ttl">3. 院の雰囲気について <span class="bdg">複数選択可</span></div>
-    <div class="opts" data-g="i3">
-      <button type="button" class="btn" onclick="tap(this,'m')">リラックスできた</button><button type="button" class="btn" onclick="tap(this,'m')">清潔感があった</button><button type="button" class="btn" onclick="tap(this,'m')">静かで落ち着けた</button><button type="button" class="btn" onclick="tap(this,'m')">少し緊張した</button><button type="button" class="btn" onclick="tap(this,'m')">お灸の香りが気になった</button>
-    </div>
-  </div>
-
-  <div class="sec"><div class="ttl">4. 先生の対応について <span class="bdg">複数選択可</span></div>
-    <div class="opts" data-g="i4">
-      <button type="button" class="btn" onclick="tap(this,'m')">話しやすかった</button><button type="button" class="btn" onclick="tap(this,'m')">説明が分かりやすかった</button><button type="button" class="btn" onclick="tap(this,'m')">悩みをしっかり聞いてくれた</button><button type="button" class="btn" onclick="tap(this,'m')">丁寧な施術だった</button><button type="button" class="btn" onclick="tap(this,'m')">ちょっと不安だった</button>
-    </div>
-  </div>
-
-  <div class="sec"><div class="ttl">5. 通いやすさについて <span class="bdg">複数選択可</span></div>
-    <div class="opts" data-g="i5">
-      <button type="button" class="btn" onclick="tap(this,'m')">自宅や職場から近い</button><button type="button" class="btn" onclick="tap(this,'m')">駅から通いやすい</button><button type="button" class="btn" onclick="tap(this,'m')">ちょっと通いにくい</button><button type="button" class="btn" onclick="tap(this,'m')">予約が取りやすい</button><button type="button" class="btn" onclick="tap(this,'m')">料金プランが分かりやすい</button>
-    </div>
-  </div>
-
-  <div class="sec"><div class="ttl">6. 今後について <span class="bdg">複数選択可</span></div>
-    <div class="opts" data-g="i6">
-      <button type="button" class="btn" onclick="tap(this,'m')">またお世話になりたい</button><button type="button" class="btn" onclick="tap(this,'m')">定期的にメンテナンスしたい</button><button type="button" class="btn" onclick="tap(this,'m')">症状が落ち着くまで通いたい</button><button type="button" class="btn" onclick="tap(this,'m')">また辛くなったら相談したい</button><button type="button" class="btn" onclick="tap(this,'m')">しばらく様子をみたい</button>
-    </div>
-  </div>
-
-  <div class="sec"><div class="ttl">7. 自由記述欄 <span class="bdg">任意</span></div>
-    <textarea id="freeIn" placeholder="印象に残ったことや一言メッセージがあればお書きください（単語だけでもOK）" oninput="make()"></textarea>
-  </div>
-
-  <div class="sec"><div class="ttl">自動作成されたクチコミ文章</div>
-    <p style="font-size:0.78rem;color:#666;margin:0 0 6px;">※自由に書き換えたり、一言付け足したりできます。</p>
-    <textarea id="out" placeholder="上の項目を選ぶと、ここに文章が自動で作られます。"></textarea>
-    <button type="button" class="act re" onclick="make()">🔄 別の言い回し・構成に最適化</button>
-    <button type="button" class="act go" onclick="copyGo()">📋 文章をコピーしてGoogleクチコミへ</button>
-  </div>
-
-  <div class="nick-box">
-    <div class="nick-ttl">🔒 本名を出さずに投稿したい方へ</div>
-    <p class="nick-txt">Googleマップの「カスタム表示名」を設定すると、Gmailなどの本名は変えずに、クチコミだけニックネームで投稿できます。</p>
-    <a href="https://www.google.com/maps/contrib/" target="_blank" rel="noopener noreferrer" class="nick-btn">👤 クチコミ用の表示名（ニックネーム）を変更する</a>
-    <div class="nick-sub">※開いた画面の「プロフィールを編集」＞「投稿にカスタムの表示名と写真を使用する」から設定できます。設定後、この画面に戻って上の緑ボタンを押してください。</div>
-  </div>
-
-  <div class="note">
-    <strong>【投稿の手順】</strong><br>
-    ① 緑のボタンを押すと文章がコピーされ、Googleの投稿画面が開きます。<br>
-    ② 星の数を選び、入力欄を長押しして「ペースト（貼り付け）」を押してください。
-  </div>
-</div>
-<div id="toast">文章をコピーしました！</div>
 </body>
 </html>
-
