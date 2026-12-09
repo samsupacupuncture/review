@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ご来院アンケート・クチコミ作成サポート</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Kaku Gothic ProN", sans-serif; background: #f4f7f6; color: #333; margin: 0; padding: 14px; line-height: 1.5; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif; background: #f4f7f6; color: #333; margin: 0; padding: 14px; line-height: 1.5; }
   .box { max-width: 520px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
   h1 { font-size: 1.25rem; text-align: center; color: #2c6e49; margin: 0 0 6px; }
   .desc { font-size: 0.85rem; color: #666; text-align: center; margin-bottom: 20px; }
@@ -16,24 +16,397 @@
   .btn { background: #f3f6f4; border: 1px solid #d5e0da; border-radius: 20px; padding: 8px 13px; font-size: 0.88rem; cursor: pointer; color: #333; font-family: inherit; -webkit-tap-highlight-color: transparent; }
   .btn.on { background: #2c6e49; color: #fff; border-color: #2c6e49; font-weight: bold; }
   input[type="text"], textarea { width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; box-sizing: border-box; font-family: inherit; }
-  #otherBox { margin-top: 8px; display: none; }
-  #freeIn { height: 75px; }
-  #out { height: 160px; background: #fcfdfd; border: 1px solid #2c6e49; }
-  .act { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
+  #otherIn { margin-top: 8px; display: none; }
+  #freeIn { height: 70px; }
+  #out { height: 165px; background: #fcfdfd; border: 1px solid #2c6e49; line-height: 1.65; }
+  .act { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; text-decoration: none; display: block; text-align: center; box-sizing: border-box; }
   .re { background: #e8f0ec; color: #2c6e49; border: 1px solid #2c6e49; }
-  .go { background: #2c6e49; color: #fff; font-size: 1.05rem; box-shadow: 0 4px 8px rgba(44,110,73,0.2); }
-  .nick-btn { background: #fff; color: #2c6e49; border: 1px solid #2c6e49; font-size: 0.9rem; padding: 11px; margin-top: 10px; }
-  .note { font-size: 0.78rem; color: #555; background: #f8f9fa; padding: 14px; border-radius: 8px; margin-top: 18px; border: 1px solid #eee; line-height: 1.6; }
-  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; padding: 10px 22px; border-radius: 20px; font-size: 0.9rem; display: none; z-index: 999; white-space: nowrap; }
+  .go { background: #2c6e49; color: #fff; font-size: 1.05rem; }
+  .nick { background: #fff; color: #2c6e49; border: 1px solid #2c6e49; font-size: 0.92rem; }
+  .note { font-size: 0.78rem; color: #555; background: #f8f9fa; padding: 12px; border-radius: 8px; margin-top: 18px; border: 1px solid #eee; }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; padding: 10px 22px; border-radius: 20px; font-size: 0.9rem; display: none; z-index: 999; }
 </style>
+<script>
+const URL_GO = "https://g.page/r/CciEVOr9XwSAEBM/review";
+
+function tap(el, group, isSingle) {
+  if (isSingle) {
+    var wasOn = el.classList.contains('on');
+    var list = el.parentNode.children;
+    for (var i = 0; i < list.length; i++) {
+      list[i].classList.remove('on');
+    }
+    if (!wasOn) {
+      el.classList.add('on');
+    }
+  } else {
+    el.classList.toggle('on');
+  }
+
+  if (el.id === 'otherBtn') {
+    var box = document.getElementById('otherIn');
+    if (el.classList.contains('on')) {
+      box.style.display = 'block';
+      box.focus();
+    } else {
+      box.style.display = 'none';
+    }
+  }
+  make();
+}
+
+function getSelected(group) {
+  var box = document.getElementById('grp-' + group);
+  if (!box) return [];
+  var btns = box.getElementsByClassName('on');
+  var arr = [];
+  for (var i = 0; i < btns.length; i++) {
+    arr.push(btns[i].innerText.trim());
+  }
+  return arr;
+}
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function shuf(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+  }
+  return a;
+}
+
+function make() {
+  var NL = String.fromCharCode(10);
+  var SP = String.fromCharCode(12288);
+
+  var age = getSelected('age')[0] || '';
+  var genderRaw = getSelected('gender')[0] || '';
+  var visit = getSelected('visit')[0] || '';
+  var sympRaw = getSelected('symp');
+  var i1 = getSelected('i1');
+  var i2 = getSelected('i2');
+  var i3 = getSelected('i3');
+  var i4 = getSelected('i4');
+  var i5 = getSelected('i5');
+  var i6 = getSelected('i6');
+
+  var gender = '';
+  if (genderRaw === '男') gender = '男性';
+  else if (genderRaw === '女') gender = '女性';
+
+  // 人格・文体ペルソナ（0:丁寧標準, 1:感情豊か・感動, 2:サッパリ・簡潔, 3:体験ストーリー重視）
+  var persona = Math.floor(Math.random() * 4);
+  var ex = (persona === 1) ? '！' : '。';
+
+  // 1. 冒頭属性（括弧なし）
+  var attrList = [];
+  if (age) attrList.push(age);
+  if (gender) attrList.push(gender);
+  var headerLine = attrList.join(SP);
+
+  // 2. 症状の整理
+  var sy = [];
+  for (var k = 0; k < sympRaw.length; k++) {
+    if (sympRaw[k] !== 'その他') sy.push(sympRaw[k]);
+  }
+  var oth = document.getElementById('otherIn').value.trim();
+  if (sympRaw.indexOf('その他') !== -1 && oth) sy.push(oth);
+
+  var sympJoined = '';
+  if (sy.length === 1) sympJoined = sy[0];
+  else if (sy.length === 2) sympJoined = sy[0] + 'と' + sy[1];
+  else if (sy.length >= 3) sympJoined = sy[0] + 'や' + sy[1] + 'など';
+
+  // 導入フレーズ（来院回数×症状の組み合わせ）
+  var intro = '';
+  if (sympJoined && visit) {
+    if (visit === '初回') {
+      intro = pick([
+        sympJoined + 'がつらくて初めて伺いました。',
+        '以前から悩んでいた' + sympJoined + 'をなんとかしたくて、今回初めてお世話になりました。',
+        sympJoined + 'が限界だったため、思い切って初来院しました。',
+        'ずっと気になっていた' + sympJoined + 'の相談で初めて来院しました。'
+      ]);
+    } else if (visit === '定期的') {
+      intro = pick([
+        sympJoined + 'のケアで定期的に通っています。',
+        'もともと' + sympJoined + '持ちで、今ではメンテナンスのために定期的にお世話になっています。',
+        '日頃の' + sympJoined + '予防も兼ねて定期的に通院中です。',
+        sympJoined + 'がひどくならないよう、定期的に診てもらっています。'
+      ]);
+    } else {
+      intro = pick([
+        sympJoined + 'の改善のために通っていて、今回で' + visit + '目です。',
+        sympJoined + 'でお世話になり始めて' + visit + '目の来院になります。',
+        'つらかった' + sympJoined + 'のケアで' + visit + 'ほど通わせていただいています。'
+      ]);
+    }
+  } else if (sympJoined) {
+    intro = pick([
+      sympJoined + 'に悩んでいてこちらに伺いました。',
+      '以前から' + sympJoined + 'がつらく、施術をお願いしました。',
+      sympJoined + 'を改善したくて来院しました。'
+    ]);
+  } else if (visit) {
+    if (visit === '初回') intro = pick(['体の不調を整えたくて初めて伺いました。', '今回初めてお世話になりました。']);
+    else if (visit === '定期的') intro = pick(['体のメンテナンスで定期的に通っています。', 'いつも定期的にお世話になっています。']);
+    else intro = pick(['今回で' + visit + '目の来院です。', '体のケアで' + visit + 'ほど通っています。']);
+  } else if (sympRaw.indexOf('その他') !== -1) {
+    intro = pick(['体の不調が気になり伺いました。', '体調を整えたくて来院しました。']);
+  }
+
+  // 3. 複合フレーズ生成（項目同士を組み合わせて人間らしく繋ぐ）
+  var clauses = [];
+
+  // [複合A] 院の雰囲気(i3) × 先生の対応(i4)
+  var hasCalm = (i3.indexOf('リラックスできた') !== -1 || i3.indexOf('静かで落ち着けた') !== -1);
+  var hasClean = (i3.indexOf('清潔感があった') !== -1);
+  var hasNervous = (i3.indexOf('少し緊張した') !== -1 || i4.indexOf('ちょっと不安だった') !== -1);
+  var hasKind = (i4.indexOf('話しやすかった') !== -1 || i4.indexOf('悩みをしっかり聞いてくれた') !== -1);
+  var hasClear = (i4.indexOf('説明が分かりやすかった') !== -1);
+  var hasCareful = (i4.indexOf('丁寧な施術だった') !== -1);
+  var hasMoxa = (i3.indexOf('お灸の香りが気になった') !== -1);
+
+  if (hasNervous && (hasKind || hasClear || hasCalm)) {
+    clauses.push(pick([
+      '最初は少し緊張していましたが、先生が気さくに話を聞いて分かりやすく説明してくださったので一気に安心できました',
+      '受ける前は少し不安もあったものの、落ち着いた空間で先生が丁寧に寄り添ってくれたおかげでリラックスできました',
+      '慣れない場所で最初は緊張しましたが、先生の説明がとても分かりやすく安心して任せられました'
+    ]));
+  } else {
+    if (hasClean && hasCalm) {
+      clauses.push(pick([
+        '院内は清潔感があってとても静かなので、周りを気にせずリラックスして過ごせます',
+        '綺麗で清潔感のある落ち着いた空間で、心までスッとほぐれる感じがありました',
+        '清潔感あふれる院内は居心地が良く、施術中もすっかりリラックスできました'
+      ]));
+    } else if (hasClean) {
+      clauses.push(pick([
+        '院内はとても清潔感があって気持ちよく過ごせました',
+        '綺麗で清潔感のある空間なので安心して通えます'
+      ]));
+    } else if (hasCalm) {
+      clauses.push(pick([
+        '静かで落ち着いた雰囲気の中、とてもリラックスして受けられました',
+        '院内が落ち着いた空気感なので、心身ともにリラックスできました'
+      ]));
+    }
+
+    if (hasKind && hasClear) {
+      clauses.push(pick([
+        '先生が話しやすくこちらの悩みをしっかり聞いたうえで分かりやすく説明してくださるので納得感があります',
+        'カウンセリングで親身に話を聞いてくださり、今の体の状態も噛み砕いて説明してくれるので信頼できます',
+        'とても話しやすい先生で、疑問点にも分かりやすく答えてくださるのが嬉しいです'
+      ]));
+    } else if (hasKind) {
+      clauses.push(pick([
+        '先生がとても気さくで話しやすく、些細な悩みも相談しやすかったです',
+        'こちらの話をしっかり受け止めて聞いてくださる優しい先生で安心しました'
+      ]));
+    } else if (hasClear) {
+      clauses.push(pick([
+        '今の体の状態や施術の方針をとても分かりやすく説明してくださり納得して受けられました',
+        '専門用語を使わず分かりやすく説明してくれたので、自分の体のことがよく分かりました'
+      ]));
+    }
+  }
+
+  if (hasCareful) {
+    clauses.push(pick([
+      '一つひとつの施術がとても丁寧で安心感があります',
+      '体の反応を細かく確認しながら丁寧に施術してくださり感謝しています',
+      'とても丁寧な手技で、しっかり向き合ってくれているのが伝わりました'
+    ]));
+  }
+  if (hasMoxa) {
+    clauses.push(pick([
+      'お灸の香りが少し独特でしたが、その分芯から温まるような本格感がありました',
+      'ふわっとお灸の香りがする昔ながらの雰囲気で、個人的には落ち着けました'
+    ]));
+  }
+
+  // [複合B] 鍼の感触(i1) × 体の変化(i2)
+  var hasGentle = (i1.indexOf('思ったより優しかった') !== -1);
+  var hasGoodFeel = (i1.indexOf('気持ちよかった') !== -1 || i1.indexOf('ちょうど良い刺激だった') !== -1);
+  var hasStrong = (i1.indexOf('少し刺激が強く感じた') !== -1 || i1.indexOf('独特の響きに驚いた') !== -1);
+
+  var hasLight = (i2.indexOf('体が軽くなった') !== -1);
+  var hasPainRelief = (i2.indexOf('痛みが楽になった') !== -1);
+  var hasMove = (i2.indexOf('動きやすくなった') !== -1);
+  var hasWarm = (i2.indexOf('体がポカポカ温まった') !== -1);
+  var hasGradual = (i2.indexOf('これからじわじわ効きそう') !== -1 || i2.indexOf('すぐに効果は実感できなかった') !== -1);
+
+  var feelPart = '';
+  if (hasGentle) {
+    feelPart = pick([
+      '鍼は思っていたよりずっと優しい刺激で',
+      '想像していたような痛みはなく優しい当たりで',
+      '鍼が初めてでも平気なくらい優しい刺激で'
+    ]);
+  } else if (hasGoodFeel) {
+    feelPart = pick([
+      '鍼がツボに心地よく入ってちょうど良い刺激で',
+      '強すぎず弱すぎず絶妙な加減の刺激がとても気持ちよく',
+      'ピンポイントに効くちょうど良い刺激で'
+    ]);
+  } else if (hasStrong) {
+    feelPart = pick([
+      '奥にズーンと響く独特の感覚には少し驚きましたが',
+      '場所によってはしっかりめの刺激がありましたが、深部まで届いている感じがあって'
+    ]);
+  }
+
+  var resultParts = [];
+  if (hasLight) resultParts.push(pick(['体がスッと軽くなりました', '終わった直後から体が驚くほど軽くなりました', '重だるさが抜けて体が軽くなりました']));
+  if (hasPainRelief) resultParts.push(pick(['つらかった痛みがだいぶ楽になりました', '気になっていた痛みが和らぎました', '痛みがスッと引いてホッとしました']));
+  if (hasMove) resultParts.push(pick(['スムーズに動きやすくなりました', '可動域が広がったのか体が動かしやすくなりました', '日常の動きがすごく楽になりました']));
+  if (hasWarm) resultParts.push(pick(['手足まで体がポカポカ温まりました', '血流が良くなったのか全身がじんわり温まりました', '施術の途中から体がポカポカしてきました']));
+  if (hasGradual) resultParts.push(pick(['施術後から体が緩んでいく感じがあり、これからじわじわ効いてきそうです', '1回で劇的というよりここから少しずつ変化していくのが楽しみです', '深部がほぐれた感覚があるので今後の経過が楽しみです']));
+
+  var resultText = '';
+  if (resultParts.length === 1) resultText = resultParts[0];
+  else if (resultParts.length === 2) resultText = resultParts[0] + 'し、' + resultParts[1];
+  else if (resultParts.length >= 3) resultText = resultParts[0] + 'うえに、' + resultParts[1] + 'り' + resultParts[2];
+
+  if (feelPart && resultText) {
+    clauses.push(feelPart + '、施術後は' + resultText + ex);
+  } else if (feelPart) {
+    clauses.push(feelPart.replace(/で$/, '') + '、とても心地よかったです' + ex);
+  } else if (resultText) {
+    clauses.push(pick(['施術を受けた後は', '終わった直後から', '気づけば']) + resultText + ex);
+  }
+
+  // [複合C] 通いやすさ(i5)
+  var easyItems = [];
+  if (i5.indexOf('自宅や職場から近い') !== -1) easyItems.push(pick(['自宅や職場から近い', '生活圏内にあってアクセスしやすい']));
+  if (i5.indexOf('駅から通いやすい') !== -1) easyItems.push(pick(['駅から通いやすい立地', '駅からの道順が分かりやすく通いやすい']));
+  if (i5.indexOf('予約が取りやすい') !== -1) easyItems.push(pick(['自分の予定に合わせて予約が取りやすい', '希望の日時で予約が取りやすい']));
+  if (i5.indexOf('料金プランが分かりやすい') !== -1) easyItems.push(pick(['料金プランが明確で分かりやすい', '事前に料金の説明がしっかりあって安心']));
+
+  if (easyItems.length === 1) {
+    clauses.push(easyItems[0] + pick(['のも助かります', 'ので無理なく通えそうです', '点も嬉しいポイントです']));
+  } else if (easyItems.length >= 2) {
+    clauses.push(easyItems[0] + 'うえに、' + easyItems[1] + 'ので継続して通いやすい環境だと思います');
+  }
+  if (i5.indexOf('ちょっと通いにくい') !== -1) {
+    clauses.push(pick([
+      '普段の行動範囲からは少し距離がありますが、それでも足を運ぶ価値があると感じました',
+      '少し通いにくい場所ではありますが、施術の満足度が高いので通いたいと思えます'
+    ]));
+  }
+
+  // [自由記述の自然な統合]
+  var fr = document.getElementById('freeIn').value.trim();
+  if (fr) {
+    var cleanFr = fr.replace(/[。！!？?]+$/, '');
+    if (cleanFr.length <= 18 && !/[ます|です|した|ない]$/.test(cleanFr)) {
+      clauses.push(pick([
+        '特に「' + cleanFr + '」という点も印象に残っています',
+        cleanFr + '点も個人的にとても良かったです',
+        'あと、' + cleanFr + 'のも嬉しかったです'
+      ]));
+    } else {
+      clauses.push(cleanFr);
+    }
+  }
+
+  // 4. 締めくくり（今後について i6）
+  var closing = '';
+  if (i6.length > 0) {
+    var cMap = {
+      'またお世話になりたい': ['ぜひまたお世話になりたいと思います' + ex, 'これからも何かあればまたお願いしたいです' + ex, '信頼できる先生なのでまたお世話になります' + ex],
+      '定期的にメンテナンスしたい': ['不調を溜め込まないよう、定期的にメンテナンスに通いたいと思います。', '今後も体のケアのために定期的にお世話になりたいです。', '良い状態をキープできるよう定期メンテナンスをお願いするつもりです。'],
+      '症状が落ち着くまで通いたい': ['まずは今の症状がしっかり落ち着くまで通ってみようと思います。', '根本から良くしたいので、症状が落ち着くまでお世話になります。', 'しっかり改善するまで継続して通院したいです。'],
+      'また辛くなったら相談したい': ['また体が辛くなった時にはすぐに相談させていただきたいです。', '困った時の駆け込み寺として、また辛くなったら頼りにしたいです。'],
+      'しばらく様子をみたい': ['まずは今回の施術でしばらく様子をみてみたいと思います。', '教えていただいたことも意識しつつ、しばらく経過をみてみます。']
+    };
+    var cList = [];
+    for (var m = 0; m < i6.length; m++) {
+      if (cMap[i6[m]]) cList.push(pick(cMap[i6[m]]));
+    }
+    closing = cList.join('');
+  }
+
+  // 5. 全体構成の組み立て（ペルソナごとに接続詞と文の順序を最適化）
+  var shuffledClauses = (clauses.length > 1) ? shuf(clauses) : clauses;
+  var connectors = ['', 'また、', 'さらに、', 'それに加えて、', 'あと、'];
+  var bodySentences = [];
+
+  for (var n = 0; n < shuffledClauses.length; n++) {
+    var s = shuffledClauses[n];
+    // すでに文末記号があるかチェック
+    var endMark = /[。！!？?]$/.test(s) ? '' : '。';
+    if (n > 0 && persona !== 2 && Math.random() < 0.45 && !/^(特に|あと|最初|受ける前|慣れない)/.test(s)) {
+      var conn = pick(connectors.slice(1));
+      bodySentences.push(conn + s + endMark);
+    } else {
+      bodySentences.push(s + endMark);
+    }
+  }
+
+  var finalLines = [];
+  if (headerLine) finalLines.push(headerLine);
+
+  // ペルソナ2（サッパリ系）や短文時は改行を少なく自然に繋ぐ
+  var mainParagraphs = [];
+  if (intro) mainParagraphs.push(intro);
+  if (bodySentences.length > 0) mainParagraphs.push(bodySentences.join(''));
+  if (closing) mainParagraphs.push(closing);
+
+  if (mainParagraphs.length > 0) {
+    if (persona === 2 && mainParagraphs.join('').length < 160) {
+      finalLines.push(mainParagraphs.join(''));
+    } else {
+      finalLines.push(mainParagraphs.join(NL));
+    }
+  }
+
+  document.getElementById('out').value = finalLines.join(NL);
+}
+
+function copyGo() {
+  var el = document.getElementById('out');
+  if (!el.value.trim()) {
+    alert('まずは上の項目を1つ以上選んでください。');
+    return;
+  }
+  var done = function() {
+    var t = document.getElementById('toast');
+    t.style.display = 'block';
+    setTimeout(function() {
+      t.style.display = 'none';
+      window.location.href = URL_GO;
+    }, 800);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(el.value).then(done).catch(function() {
+      el.select();
+      el.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      done();
+    });
+  } else {
+    el.select();
+    el.setSelectionRange(0, 99999);
+    document.execCommand('copy');
+    done();
+  }
+}
+</script>
 </head>
 <body>
 <div class="box">
   <h1>ご来院ありがとうございます</h1>
-  <p class="desc">当てはまる項目をタップするだけで、Googleクチコミ用の文章を自動で作成します（約15秒）。</p>
+  <p class="desc">当てはまる項目をタップするだけで、Googleクチコミ用の文章を自動で作成します。</p>
 
   <div class="sec"><div class="ttl">年齢 <span class="bdg">1つ選択</span></div>
-    <div class="opts" id="g-age">
+    <div class="opts" id="grp-age">
       <button type="button" class="btn" onclick="tap(this,'age',1)">小学生</button>
       <button type="button" class="btn" onclick="tap(this,'age',1)">中学生</button>
       <button type="button" class="btn" onclick="tap(this,'age',1)">高校生</button>
@@ -52,7 +425,7 @@
   </div>
 
   <div class="sec"><div class="ttl">性別 <span class="bdg">1つ選択</span></div>
-    <div class="opts" id="g-gender">
+    <div class="opts" id="grp-gender">
       <button type="button" class="btn" onclick="tap(this,'gender',1)">男</button>
       <button type="button" class="btn" onclick="tap(this,'gender',1)">女</button>
       <button type="button" class="btn" onclick="tap(this,'gender',1)">無回答</button>
@@ -60,7 +433,7 @@
   </div>
 
   <div class="sec"><div class="ttl">来院回数 <span class="bdg">1つ選択</span></div>
-    <div class="opts" id="g-visit">
+    <div class="opts" id="grp-visit">
       <button type="button" class="btn" onclick="tap(this,'visit',1)">初回</button>
       <button type="button" class="btn" onclick="tap(this,'visit',1)">2回</button>
       <button type="button" class="btn" onclick="tap(this,'visit',1)">3回</button>
@@ -70,7 +443,7 @@
   </div>
 
   <div class="sec"><div class="ttl">お悩みの症状 <span class="bdg">複数選択可</span></div>
-    <div class="opts" id="g-symp">
+    <div class="opts" id="grp-symp">
       <button type="button" class="btn" onclick="tap(this,'symp',0)">頭痛</button>
       <button type="button" class="btn" onclick="tap(this,'symp',0)">首肩こり</button>
       <button type="button" class="btn" onclick="tap(this,'symp',0)">四十肩・五十肩</button>
@@ -88,13 +461,11 @@
       <button type="button" class="btn" onclick="tap(this,'symp',0)">花粉症・アレルギー性鼻炎</button>
       <button type="button" class="btn" id="otherBtn" onclick="tap(this,'symp',0)">その他</button>
     </div>
-    <div id="otherBox">
-      <input type="text" id="otherIn" placeholder="具体的な症状をご記入ください（任意）" oninput="make()">
-    </div>
+    <input type="text" id="otherIn" placeholder="具体的な症状をご記入ください（例：めまい、冷え性など）" oninput="make()">
   </div>
 
   <div class="sec"><div class="ttl">1. 鍼（はり）の感触について <span class="bdg">複数選択可</span></div>
-    <div class="opts" id="g-i1">
+    <div class="opts" id="grp-i1">
       <button type="button" class="btn" onclick="tap(this,'i1',0)">思ったより優しかった</button>
       <button type="button" class="btn" onclick="tap(this,'i1',0)">気持ちよかった</button>
       <button type="button" class="btn" onclick="tap(this,'i1',0)">ちょうど良い刺激だった</button>
@@ -104,7 +475,7 @@
   </div>
 
   <div class="sec"><div class="ttl">2. 施術後の体の変化・改善具合 <span class="bdg">複数選択可</span></div>
-    <div class="opts" id="g-i2">
+    <div class="opts" id="grp-i2">
       <button type="button" class="btn" onclick="tap(this,'i2',0)">体が軽くなった</button>
       <button type="button" class="btn" onclick="tap(this,'i2',0)">痛みが楽になった</button>
       <button type="button" class="btn" onclick="tap(this,'i2',0)">動きやすくなった</button>
@@ -115,7 +486,7 @@
   </div>
 
   <div class="sec"><div class="ttl">3. 院の雰囲気について <span class="bdg">複数選択可</span></div>
-    <div class="opts" id="g-i3">
+    <div class="opts" id="grp-i3">
       <button type="button" class="btn" onclick="tap(this,'i3',0)">リラックスできた</button>
       <button type="button" class="btn" onclick="tap(this,'i3',0)">清潔感があった</button>
       <button type="button" class="btn" onclick="tap(this,'i3',0)">静かで落ち着けた</button>
@@ -125,7 +496,7 @@
   </div>
 
   <div class="sec"><div class="ttl">4. 先生の対応について <span class="bdg">複数選択可</span></div>
-    <div class="opts" id="g-i4">
+    <div class="opts" id="grp-i4">
       <button type="button" class="btn" onclick="tap(this,'i4',0)">話しやすかった</button>
       <button type="button" class="btn" onclick="tap(this,'i4',0)">説明が分かりやすかった</button>
       <button type="button" class="btn" onclick="tap(this,'i4',0)">悩みをしっかり聞いてくれた</button>
@@ -135,7 +506,7 @@
   </div>
 
   <div class="sec"><div class="ttl">5. 通いやすさについて <span class="bdg">複数選択可</span></div>
-    <div class="opts" id="g-i5">
+    <div class="opts" id="grp-i5">
       <button type="button" class="btn" onclick="tap(this,'i5',0)">自宅や職場から近い</button>
       <button type="button" class="btn" onclick="tap(this,'i5',0)">駅から通いやすい</button>
       <button type="button" class="btn" onclick="tap(this,'i5',0)">ちょっと通いにくい</button>
@@ -145,7 +516,7 @@
   </div>
 
   <div class="sec"><div class="ttl">6. 今後について <span class="bdg">複数選択可</span></div>
-    <div class="opts" id="g-i6">
+    <div class="opts" id="grp-i6">
       <button type="button" class="btn" onclick="tap(this,'i6',0)">またお世話になりたい</button>
       <button type="button" class="btn" onclick="tap(this,'i6',0)">定期的にメンテナンスしたい</button>
       <button type="button" class="btn" onclick="tap(this,'i6',0)">症状が落ち着くまで通いたい</button>
@@ -158,197 +529,23 @@
     <textarea id="freeIn" placeholder="印象に残ったことや一言メッセージがあればお書きください（単語だけでもOK）" oninput="make()"></textarea>
   </div>
 
-  <div class="sec"><div class="ttl">自動作成・最適化されたクチコミ文章</div>
-    <p style="font-size:0.78rem;color:#666;margin:0 0 6px;">※選択内容と自由記述を組み合わせて自然な文章に整えています。自由に編集も可能です。</p>
+  <div class="sec"><div class="ttl">自動作成されたクチコミ文章</div>
+    <p style="font-size:0.78rem;color:#666;margin:0 0 6px;">※ご自身の言葉に書き換えたり、一言付け足したりしてご活用ください。</p>
     <textarea id="out" placeholder="上の項目を選ぶと、ここに文章が自動で作られます。"></textarea>
-    <button type="button" class="act re" onclick="make()">🔄 別の言い回し・構成に最適化</button>
+    <button type="button" class="act re" onclick="make()">🔄 別の言い回し・構成に変える</button>
     <button type="button" class="act go" onclick="copyGo()">📋 文章をコピーしてGoogleクチコミへ</button>
-    <a href="https://www.google.com/maps/contrib/" target="_blank" rel="noopener noreferrer" class="act nick-btn">👤 クチコミ用の表示名（ニックネーム）を変更する</a>
+    <a href="https://www.google.com/maps/contrib/" target="_blank" rel="noopener noreferrer" class="act nick">👤 クチコミ用の表示名（ニックネーム）を変更する</a>
   </div>
 
   <div class="note">
     <strong>【投稿の手順】</strong><br>
-    ① 緑のボタンを押すと文章がコピーされ、Googleの投稿画面が開きます。<br>
+    ① 緑のボタンを押すと文章がコピーされ、Googleの画面が開きます。<br>
     ② 星の数を選び、入力欄を長押しして「ペースト（貼り付け）」を押してください。<br><br>
     <strong>※本名を出したくない方へ：</strong><br>
-    上の「クチコミ用の表示名（ニックネーム）を変更する」ボタンからGoogleのプロフィール画面を開き、「プロフィールを編集」＞「カスタムの表示名を使用」をオンにすると、本名を変えずに好きなニックネームで投稿できます。
+    上の「クチコミ用の表示名（ニックネーム）を変更する」ボタンからGoogleマップのプロフィール編集画面を開き、「カスタムの表示名を使用」をオンにすると、本名を変えずにニックネームで投稿できます。
   </div>
 </div>
 <div id="toast">文章をコピーしました！</div>
-
-<script>
-const URL_GO = "https://g.page/r/CciEVOr9XwSAEBM/review";
-const NL = String.fromCharCode(10);
-const pick = function(a) { return a[Math.floor(Math.random() * a.length)]; };
-const shuf = function(a) { return a.slice().sort(function() { return Math.random() - 0.5; }); };
-const getV = function(g) {
-  const els = document.querySelectorAll('#g-' + g + ' .on');
-  const res = [];
-  for (let i = 0; i < els.length; i++) res.push(els[i].textContent);
-  return res;
-};
-
-function tap(btn, group, single) {
-  if (single === 1) {
-    const was = btn.classList.contains('on');
-    const all = document.querySelectorAll('#g-' + group + ' .btn');
-    for (let i = 0; i < all.length; i++) all[i].classList.remove('on');
-    if (!was) btn.classList.add('on');
-  } else {
-    btn.classList.toggle('on');
-  }
-  if (btn.id === 'otherBtn') {
-    const box = document.getElementById('otherBox');
-    const inp = document.getElementById('otherIn');
-    if (btn.classList.contains('on')) {
-      box.style.display = 'block';
-      inp.focus();
-    } else {
-      box.style.display = 'none';
-    }
-  }
-  make();
-}
-
-const D = {
-  "思ったより優しかった": ["鍼は思ったより優しい刺激で安心でした。", "想像していたよりずっと優しい刺激で心地よかったです。"],
-  "気持ちよかった": ["鍼の刺激がとても気持ちよく、リラックスできました。", "ツボにしっかり入る感じでとても気持ちよかったです。"],
-  "ちょうど良い刺激だった": ["鍼の加減が私にはちょうど良い刺激でした。", "強すぎず弱すぎず、絶妙にちょうど良い刺激でした。"],
-  "少し刺激が強く感じた": ["少ししっかりめの刺激でしたが、その分効いている実感がありました。", "場所によっては少し刺激を感じましたが、奥まで届いている感じでした。"],
-  "独特の響きに驚いた": ["鍼ならではの独特の響く感覚に最初は驚きましたが、クセになりそうです。", "奥にズーンと響く感覚が新鮮で、しっかり効いている感じがしました。"],
-  "体が軽くなった": ["施術後は体がスッと軽くなり驚きました！", "終わった直後から体が驚くほど軽くなりました。"],
-  "痛みが楽になった": ["つらかった痛みがだいぶ楽になりました！", "施術後は痛みが和らぎ、ホッとしました。"],
-  "動きやすくなった": ["重かった体がスムーズに動きやすくなりました！", "可動域が広がったのか、とても動きやすくなりました。"],
-  "体がポカポカ温まった": ["血流が良くなったのか、手足まで体がポカポカ温まりました！", "施術の途中から体がじんわりポカポカ温まってきました。"],
-  "これからじわじわ効きそう": ["ここからじわじわ効いてきそうな感覚があります。", "施術後から体が緩んでいく感じがあり、これから効果が出るのが楽しみです。"],
-  "すぐに効果は実感できなかった": ["1回で劇的に変わるというより、ここから少しずつ変化していくのが楽しみです。", "まだ1回目なので劇的な変化はこれからですが、体が緩む感覚はありました。"],
-  "リラックスできた": ["院内はとてもリラックスできる空間でした。", "落ち着いた雰囲気の中で心身ともにリラックスできました。"],
-  "清潔感があった": ["院内は清潔感があり、気持ちよく過ごせました。", "とても綺麗で清潔感があるので安心して通えます。"],
-  "静かで落ち着けた": ["静かで落ち着いた雰囲気でゆっくり受けられました。", "周囲が気にならない静かな環境で落ち着けました。"],
-  "少し緊張した": ["最初は少し緊張していましたが、落ち着いた雰囲気のおかげで徐々にほぐれました。", "慣れない場所で最初は緊張しましたが、静かで落ち着ける空間でした。"],
-  "お灸の香りが気になった": ["お灸の香りが少し独特でしたが、それも含めて本格的で温まる感じがありました。", "ふわっとお灸の香りがする昔ながらの雰囲気で落ち着けました。"],
-  "話しやすかった": ["先生がとても気さくで話しやすく、安心できました。", "話しやすい雰囲気を作ってくださるので相談しやすかったです。"],
-  "説明が分かりやすかった": ["体の状態や施術内容の説明がとても分かりやすかったです。", "分かりやすく丁寧に説明してくださったので納得して受けられました。"],
-  "悩みをしっかり聞いてくれた": ["こちらの悩みや不安をしっかり聞いてくださり嬉しかったです。", "カウンセリングで悩みを親身に聞いてくれたのが印象的でした。"],
-  "丁寧な施術だった": ["一つひとつの施術がとても丁寧で信頼できると感じました。", "体の反応を見ながら丁寧に施術してくださり感謝しています。"],
-  "ちょっと不安だった": ["最初は少し不安もありましたが、丁寧に対応してくださったので安心できました。", "受ける前はちょっと不安でしたが、しっかり向き合ってくださりホッとしました。"],
-  "自宅や職場から近い": ["自宅や職場から近いので無理なく通えそうです。", "生活圏内にあって近いのがとても助かります。"],
-  "駅から通いやすい": ["駅から通いやすい立地なので便利です。", "駅からのアクセスが良く通いやすい場所にあります。"],
-  "ちょっと通いにくい": ["少し距離はありますが、それでも通いたいと思える施術でした。", "少し離れていますが、わざわざ足を運ぶ価値があると感じました。"],
-  "予約が取りやすい": ["予約が取りやすいのでスケジュールに合わせやすいです。", "希望の時間に予約が取りやすく助かっています。"],
-  "料金プランが分かりやすい": ["料金プランが明確で分かりやすいのも安心ポイントでした。", "事前に料金の説明がしっかりあり分かりやすかったです。"],
-  "またお世話になりたい": ["ぜひまたお世話になりたいと思います！", "これからも何かあればまたお世話になりたいです。"],
-  "定期的にメンテナンスしたい": ["不調を溜め込まないよう、定期的にメンテナンスをお願いしたいです。", "今後も体のケアのために定期的に通いたいと思います。"],
-  "症状が落ち着くまで通いたい": ["まずは今の症状が落ち着くまで通ってみようと思います。", "根本から良くしたいので、症状が落ち着くまでお世話になります。"],
-  "また辛くなったら相談したい": ["また体が辛くなった時には相談させていただきたいです。", "困った時の駆け込み寺として、また辛くなったら相談したいです。"],
-  "しばらく様子をみたい": ["まずは今回の施術でしばらく様子をみてみたいと思います。", "教えていただいたことを意識しつつ、しばらく経過をみてみます。"]
-};
-
-function optimizeFreeText(raw, hasBody) {
-  let t = raw.replace(/\s+/g, ' ').trim();
-  if (!t) return "";
-  t = t.replace(/[。！!？?]+$/, '');
-  const isShortPhrase = t.length <= 18 && !/(です|ます|した|でした|ました|たい|ない|良い|よい|いい)$/.test(t);
-  const hasNegHint = /(痛い|痛かった|不安|緊張|迷った|分かりにくい|高い|待ち時間|狭い|寒い|暑い)/.test(t);
-  if (hasNegHint) {
-    if (isShortPhrase) return "最初は" + t + "点もありましたが、総合的には満足しています。";
-    return t + "が、丁寧に対応していただき安心できました。";
-  }
-  if (isShortPhrase) {
-    const templates = hasBody
-      ? ["特に「" + t + "」という点もとても良かったです。", "また、" + t + "のも嬉しいポイントでした。"]
-      : [t + "点がとても印象的でした。"];
-    return pick(templates);
-  }
-  return t + "。";
-}
-
-function make() {
-  const a = getV('age')[0] || "";
-  const gRaw = getV('gender')[0] || "";
-  const v = getV('visit')[0] || "";
-  const gDisp = gRaw === "男" ? "男性" : (gRaw === "女" ? "女性" : "");
-
-  let headerLine = "";
-  if (a && gDisp) {
-    headerLine = a + "\u3000" + gDisp;
-  } else if (a) {
-    headerLine = a;
-  } else if (gDisp) {
-    headerLine = gDisp;
-  }
-
-  const syAll = getV('symp');
-  const sy = [];
-  for (let i = 0; i < syAll.length; i++) {
-    if (syAll[i] !== 'その他') sy.push(syAll[i]);
-  }
-  const oth = document.getElementById('otherIn').value.trim();
-  if (syAll.indexOf('その他') !== -1 && oth) sy.push(oth);
-
-  const p1 = [];
-  if (sy.length > 0) {
-    const j = sy.join('や');
-    if (v === '定期的') {
-      p1.push(pick([j + 'のケアのために定期的に通っています。', 'もともと' + j + 'がつらく、メンテナンスでお世話になっています。']));
-    } else {
-      p1.push(pick([j + 'に悩んでおり伺いました。', '以前から' + j + 'がつらく来院しました。', j + 'を改善したくてお願いしました。']));
-    }
-  } else if (syAll.indexOf('その他') !== -1) {
-    p1.push('体の不調を整えたくて来院しました。');
-  }
-
-  if (v === '初回') p1.push(pick(['今回が初回の利用です。', '初めてお世話になりました。']));
-  else if (v === '定期的' && sy.length === 0) p1.push('いつも定期的にお世話になっています。');
-  else if (v && v !== '定期的') p1.push('今回で' + v + '目の来院です。');
-
-  const p2 = [];
-  const order = shuf(['i1', 'i2', 'i3', 'i4']);
-  for (let k = 0; k < order.length; k++) {
-    const vals = getV(order[k]);
-    for (let i = 0; i < vals.length; i++) {
-      if (D[vals[i]]) p2.push(pick(D[vals[i]]));
-    }
-  }
-  const v5 = getV('i5');
-  for (let i = 0; i < v5.length; i++) {
-    if (D[v5[i]]) p2.push(pick(D[v5[i]]));
-  }
-
-  const freeOpt = optimizeFreeText(document.getElementById('freeIn').value, p2.length > 0);
-  if (freeOpt) p2.push(freeOpt);
-
-  const p3 = [];
-  const v6 = getV('i6');
-  for (let i = 0; i < v6.length; i++) {
-    if (D[v6[i]]) p3.push(pick(D[v6[i]]));
-  }
-
-  const blocks = [];
-  if (headerLine) blocks.push(headerLine);
-  if (p1.length > 0) blocks.push(p1.join(''));
-  if (p2.length > 0) blocks.push(p2.join(''));
-  if (p3.length > 0) blocks.push(p3.join(''));
-
-  document.getElementById('out').value = blocks.join(NL);
-}
-
-function copyGo() {
-  const el = document.getElementById('out');
-  if (!el.value.trim()) { alert('まずは上の項目を1つ以上選んでください。'); return; }
-  const done = function() {
-    const t = document.getElementById('toast');
-    t.style.display = 'block';
-    setTimeout(function() { t.style.display = 'none'; window.location.href = URL_GO; }, 800);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(el.value).then(done).catch(function() {
-      el.select(); el.setSelectionRange(0, 99999); document.execCommand('copy'); done();
-    });
-  } else {
-    el.select(); el.setSelectionRange(0, 99999); document.execCommand('copy'); done();
-  }
-}
-</script>
 </body>
 </html>
+
